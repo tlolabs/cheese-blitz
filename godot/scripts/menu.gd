@@ -6,7 +6,7 @@ const TITLES := {
 }
 const HEIGHTS := {"help": 682, "shop": 625, "levels": 650, "confirm": 330, "win": 588, "conflict": 315}
 const HOW := [
-	["Hold to heat the cheese or drag a trail.", "Hot cheese melts and runs downhill."],
+	["Tap or drag to melt a trail.", "Hot drips melt the cheese below."],
 	["Bombs break cheese in a widening ring.", "Blast a pool to send it flying."],
 	["Throw through the target and back.", "The return arc makes a second cut."],
 ]

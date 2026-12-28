@@ -23,6 +23,7 @@ func tap(game: Game, pos: Vector2) -> void:
 
 func _initialize() -> void:
 	_heat()
+	_runoff()
 	_film()
 	_bombs()
 	_blades()
@@ -47,9 +48,17 @@ func _heat() -> void:
 	check(not board.flow.parcels.is_empty(), "partial melt releases liquid")
 	frames(game, 15)
 	check(board.remaining == 399 and board.hp[210] == 0, "single tap melts target")
-	frames(game, 400)
-	check(not board.hot and board.temperature[210] == 0, "unattended board cools")
-	check(board.flow.discharged == 1.0, "one tile pours exactly one unit")
+	frames(game, 14)
+	check(board.hp[230] == 0 and board.hp[250] == 1, "first drip melts the square immediately below")
+	frames(game, 28)
+	check(board.hp[250] == 0, "the trail reaches a second square after release")
+	frames(game, 540)
+	check(not board.hot and board.temperature.count(0.0) == board.hp.size(), "unattended board cools")
+	check(board.remaining == 397, "one tap leaves a short vertical trail")
+	var poured := float(board.hp.size() - board.remaining)
+	for fraction in board.melted:
+		poured += floorf(fraction * 4.0) * 0.25
+	check(board.flow.discharged == poured, "all whole tiles and released quarters drain exactly once")
 	game.press(pos)
 	frames(game, 38)
 	game.release()
@@ -81,8 +90,47 @@ func _heat() -> void:
 	frames(game, 23)
 	check(game.board.hp[42] == 0, "buffered tap during cooldown")
 
+func _runoff() -> void:
+	var g := Game.new()
+	for level in Game.SIZES.size():
+		g.start(level)
+		var b := g.board
+		var i := 4 * b.side + 8
+		tap(g, b.center(i))
+		frames(g, 90)
+		check(b.hp[i + b.side] == b.layers - 1 and b.hp[i + 2 * b.side] == b.layers - 1,
+			"runoff melts a layer below on %s" % Game.NAMES[level])
+		check(b.hp[i - 1] == b.layers and b.hp[i + 1] == b.layers and b.hp[i - b.side] == b.layers,
+			"one tap spares the sides and the row above on %s" % Game.NAMES[level])
+	g.start(0)
+	tap(g, Vector2(0.5, 19.5))
+	frames(g, 120)
+	check(g.board.remaining == 399 and g.board.hp[380] == 0, "bottom edge drains without wrapping")
+
+	# Isolate contact from the slower diffusion and melting step.
+	var board := Cheese.new(20, 1)
+	var flow := board.flow
+	flow.pour(Vector2(3.5, 16.5), 2.0, 0)
+	var p := flow.parcels[0]
+	p.pos = Vector2(3.5, 16.9)
+	p.vel = Vector2(0, 210)
+	board.strike(343, 1)
+	flow.step(DT, board.hp, board.temperature)
+	check(board.temperature[343] == 0.0 and board.temperature[363] > Cheese.MELT_POINT,
+		"fast drops pass through holes and heat the next solid")
+	check(board.temperature[363] > board.temperature[383] and board.temperature[383] > Cheese.MELT_POINT,
+		"each contact cools a drop before it leaves the board")
+	check(flow.parcels.is_empty() and flow.discharged == 0.25, "fast drop drains at the bottom")
+	flow.pour(Vector2(0.5, 2.5), 2.0, 0)
+	p = flow.parcels[0]
+	p.pos = Vector2(0.05, 2.9)
+	p.vel = Vector2(-12, 12)
+	flow.step(DT, board.hp, board.temperature)
+	check(board.temperature[60] == 0.0 and board.temperature[59] == 0.0, "side exits never heat a different row")
+
 func _film() -> void:
 	var b := Cheese.new(20, 1)
+	# Step the film alone to isolate the two original drops from secondary melting.
 	var flow := b.flow
 	flow.pour(Vector2(5.5, 4.5), 1.5, 0)
 	flow.pour(Vector2(5.5, 4.5), 1.5, 1)
@@ -91,7 +139,7 @@ func _film() -> void:
 	var y := a.pos.y
 	a.vel = Vector2.ZERO
 	q.vel = Vector2.ZERO
-	b.step(DT)
+	flow.step(DT, b.hp, b.temperature)
 	check(a.pos.x < 5.31 and q.pos.x > 5.69, "compressed liquid separates")
 	check(is_equal_approx(a.vel.x, -q.vel.x), "balanced pressure impulses")
 	check(a.pos.y > y and a.vel.y > 0, "gravity accelerates liquid")
@@ -100,7 +148,7 @@ func _film() -> void:
 	q.pos = Vector2(5.8, 7.2)
 	a.vel = Vector2.ZERO
 	q.vel = Vector2.ZERO
-	b.step(DT)
+	flow.step(DT, b.hp, b.temperature)
 	check(a.vel.x > 0 and q.vel.x < 0, "surface cohesion pulls a thread together")
 	a.pos = Vector2(2.5, 1.5)
 	q.pos = Vector2(7.5, 1.5)
@@ -108,18 +156,18 @@ func _film() -> void:
 	q.vel = a.vel
 	a.heat = 0.2
 	q.heat = 2.0
-	b.step(DT)
+	flow.step(DT, b.hp, b.temperature)
 	check(a.vel.y < q.vel.y, "cooling increases drag")
 	b.strike(22, 1)
 	a.pos = Vector2(2.5, 1.93)
 	a.vel = Vector2(0, 2)
-	b.step(DT)
+	flow.step(DT, b.hp, b.temperature)
 	check(a.pos.y < 2.0 and is_zero_approx(a.vel.y), "liquid pools against an exposed ledge")
 	for k in 30:
-		b.step(DT)
+		flow.step(DT, b.hp, b.temperature)
 	check(a.pos.y > 2.0, "pool spills over the lip")
 	for k in 420:
-		b.step(DT)
+		flow.step(DT, b.hp, b.temperature)
 	check(flow.parcels.is_empty() and flow.discharged == 0.5, "liquid drains without residual mass")
 
 func _bombs() -> void:
@@ -262,6 +310,9 @@ func _midflight() -> void:
 	frames(resumed, 4)
 	check(b[0].pos.y > a[0].pos.y, "reloaded drops retain downward momentum")
 	var invalid := torch.snapshot()
+	frames(resumed, 63)
+	frames(torch, 67)
+	check(resumed.board.hp == torch.board.hp and resumed.board.hp[88] == 0, "mid-drip save preserves the melt trail")
 	invalid.motion.drops[0][0] = -1
 	check(not resumed.restore(invalid), "reject parcels outside the board")
 

@@ -5,6 +5,9 @@ extends RefCounted
 ## Neighbour forces act in equal/opposite pairs, including across merged parcels.
 const MAX_PARCELS := 512
 const SUPPORT := 1.0
+# Only a thin surface layer touches a falling drop on first contact.
+# Masses are in tiles. A smaller surface mass gives a longer melt trail.
+const SURFACE_MASS := 0.025
 
 class Parcel:
 	var pos: Vector2
@@ -85,6 +88,21 @@ func _interact(p: Parcel, q: Parcel, dt: float) -> void:
 	p.heat += exchange / p.mass
 	q.heat -= exchange / q.mass
 
+func _wet_surface(p: Parcel, next: Vector2, hp: PackedByteArray, temperature: PackedFloat32Array) -> void:
+	# A blast can send a drop across more than one row in a tick. Heat the
+	# cheese it actually crosses, once per downward crossing. The usual
+	# contact exchange handles any further time spent on that square.
+	for row in range(int(p.pos.y) + 1, mini(side, int(next.y) + 1)):
+		var t := (row - p.pos.y) / (next.y - p.pos.y)
+		var col := floori(lerpf(p.pos.x, next.x, t))
+		if col < 0 or col >= side:
+			break
+		var cell := row * side + col
+		if hp[cell] and p.heat > temperature[cell]:
+			# Bring the drop and the exposed surface to thermal equilibrium.
+			p.heat = lerpf(temperature[cell], p.heat, p.mass / (p.mass + SURFACE_MASS))
+			temperature[cell] = p.heat
+
 func step(dt: float, hp: PackedByteArray, temperature: PackedFloat32Array) -> void:
 	if parcels.is_empty():
 		return
@@ -119,10 +137,6 @@ func step(dt: float, hp: PackedByteArray, temperature: PackedFloat32Array) -> vo
 		var drag := (4.3 if touching else 1.9) / (0.56 + p.heat)
 		p.vel = (p.vel + (Vector2(0.0, 1.85 * side) + p.force / p.mass) * dt) / (1.0 + drag * dt)
 		var next := p.pos + p.vel * dt
-		if next.x < 0.0 or next.x >= side or next.y >= side:
-			discharged += p.mass
-			parcels.remove_at(i)
-			continue
 		if next.y < 0.0:
 			next.y = 0.0
 			p.vel.y *= -0.33
@@ -141,4 +155,10 @@ func step(dt: float, hp: PackedByteArray, temperature: PackedFloat32Array) -> vo
 				p.vel.y = 0.0
 		else:
 			p.lip_time = 0.0
+		if int(next.y) > int(p.pos.y):
+			_wet_surface(p, next, hp, temperature)
+		if next.x < 0.0 or next.x >= side or next.y >= side:
+			discharged += p.mass
+			parcels.remove_at(i)
+			continue
 		p.pos = next

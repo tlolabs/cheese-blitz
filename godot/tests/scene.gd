@@ -144,19 +144,29 @@ func desktop() -> void:
 	click(at(9.5, 8.5))
 	await frames(3)
 	check(game.weapons.bombs.size() == 1, "slingshot launch")
+	var paused := board.revision
+	var flight := game.weapons.bombs[0].elapsed
 	await button("shop")
 	await frames(35)
-	check(app.menu.page == "shop" and board.remaining == 392, "menu pauses time of flight")
+	check(app.menu.page == "shop" and board.revision == paused and game.weapons.bombs[0].elapsed == flight,
+		"menu pauses both runoff and time of flight")
 	await button("done")
 	key(KEY_3)
 	await frames(42)
-	check(game.tool == 2 and board.remaining == 379, "original bomb hits after switching")
+	check(board.hp.slice(20, 28).count(0) == 8, "released mouse stroke melts the row below")
+	var hits := 0
+	for y in range(6, 11):
+		for x in range(7, 12):
+			if (x - 9) ** 2 + (y - 8) ** 2 <= 4 and board.hp[y * 20 + x] == 0:
+				hits += 1
+	check(game.tool == 2 and hits == 13, "original bomb hits after switching")
+	var before := board.remaining
 	key(KEY_RIGHT)
 	key(KEY_SPACE)
 	key(KEY_SPACE, false)
 	await frames(28)
 	var turn := board.remaining
-	check(turn < 379 and game.weapons.blades.size() == 1, "keyboard outbound")
+	check(turn < before and game.weapons.blades.size() == 1, "keyboard outbound")
 	await frames(40)
 	check(board.remaining < turn and game.weapons.blades.is_empty(), "return through fresh cheese")
 	key(KEY_1)

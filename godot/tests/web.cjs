@@ -76,16 +76,17 @@ async function boot(file, saveKey, initial) {
 }
 
 const cells = Array(400).fill(0);
-cells[17] = 1;
+cells[17] = cells[37] = 1;
 const temperature = Array(400).fill(0);
 temperature[17] = 3.35;
 const initial = { tool: 0, coins: 100, level: 0, upgrades: [0, 0, 1], cells, muted: true };
 
 for (const [name, file] of [['DreamHost', join(web, 'index.html')], ['standalone', offline]]) {
-  test(name + ' runs the exported scene, finishes melting and saves one reward', async () => {
+  test(name + ' melts the cold square below a hot one and saves one reward', async () => {
     const state = await boot(file, v2, { ...initial, version: 2, temperature });
     assert.equal(state.coins, 150);
     assert.equal(state.cells[17], 0);
+    assert.equal(state.cells[37], 0);
     assert.deepEqual(state.upgrades, initial.upgrades);
   });
 }
