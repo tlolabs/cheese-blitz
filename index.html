@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#97d7ac">
+  <title>Cheese Blitz!</title>
+  <meta name="description" content="Melt, blast and slice every last piece of cheese in a cartoon kitchen. Play five difficulties and upgrade your tools with coins.">
+  <link rel="canonical" href="https://cheese.tlolabs.com/">
+  <meta property="og:title" content="Cheese Blitz!">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cheese.tlolabs.com/">
+  <meta property="og:description" content="Grab a blowtorch, slingshot or boomerang and clear every last piece of cheese. Can you beat Impossible?">
+  <meta property="og:image" content="https://cheese.tlolabs.com/cheese-blitz.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A grinning mouse in teal goggles melts a wedge of Swiss cheese with a red blowtorch.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://cheese.tlolabs.com/apple-touch-icon.png">
+  <link rel="icon" href="assets/wedge.svg">
+  <link rel="preload" href="assets/lilita.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/cheese.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="board.js" defer></script>
+  <script src="play.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="volume" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M4 10h4l7-6q3-2 3 2v20q0 4-3 2l-7-6H4q-3 0-3-3v-6q0-3 3-3"/>
+      <g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="3.1">
+        <path d="M22 10q5 6 0 12M26 5q9 11 0 22"/>
+      </g>
+    </symbol>
+    <symbol id="mute" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M4 10h4l7-6q3-2 3 2v20q0 4-3 2l-7-6H4q-3 0-3-3v-6q0-3 3-3"/>
+      <path d="m23 12 7 8m0-8-7 8" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="redo" viewBox="0 0 32 32">
+      <path d="M6 12A11.3 11.3 0 1 1 8 24" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="m3 4 11 10L2 15Z" stroke-linejoin="round" stroke-width="2.6" stroke="currentColor" fill="currentColor"/>
+    </symbol>
+    <symbol id="up" viewBox="0 0 32 32">
+      <path d="M2 19 16 11 30 19V28L16 20 2 28ZM2 6 16-1 30 6V14L16 6 2 14Z" transform="translate(0 2)" fill="currentColor" stroke="#306021" stroke-width="2.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="m7 4 10 8-10 8Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="tick" viewBox="0 0 24 24">
+      <path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" fill="none"/>
+    </symbol>
+    <symbol id="pointer" viewBox="0 0 32 32">
+      <path d="m7 5 20 12-9 1 5 9-5 2-5-9-6 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="currentColor"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-linecap="round" stroke-width="4.5" fill="none"/>
+    </symbol>
+  </svg>
+
+  <main class="game">
+    <header>
+      <h1><img src="assets/title.webp" alt="Cheese Blitz!"></h1>
+      <div class="controls">
+        <button class="press round" id="sound" aria-label="Sound" aria-pressed="true" title="Mute sound"><svg><use href="#volume"/></svg></button>
+        <button class="press round" id="restart" aria-label="Restart level" title="Restart level"><svg><use href="#redo"/></svg></button>
+        <button class="press round" id="help" aria-label="How to play" title="How to play">?</button>
+      </div>
+      <div class="wallet">
+        <div class="balance" title="Coins"><img src="assets/coin.svg" alt="Coins"><span id="coins">0</span></div>
+        <button class="press green" id="shop"><svg><use href="#up"/></svg>Upgrades</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <aside class="left">
+        <div class="panel">
+          <section class="difficulty">
+            <h2>Difficulty</h2>
+            <div class="level-control">
+              <button class="press orange arrow" id="prev" aria-label="Previous difficulty"><svg><use href="#arrow"/></svg></button>
+              <button id="level" title="Choose difficulty" aria-haspopup="dialog">
+                <span id="level-name">Easy</span>
+                <span id="level-size">20 × 20</span>
+              </button>
+              <button class="press orange arrow" id="next" aria-label="Next difficulty"><svg><use href="#arrow"/></svg></button>
+            </div>
+          </section>
+          <section class="progress">
+            <h2><img src="assets/wedge.svg" alt="">Cheese left</h2>
+            <div id="meter" role="progressbar" aria-label="Cheese left" aria-valuemin="0" aria-valuemax="400" aria-valuenow="400">
+              <div id="bar"></div><span id="count">400 / 400</span>
+            </div>
+            <div class="reward">Reward <img src="assets/coin.svg" alt="Coins"><span id="prize">50</span></div>
+          </section>
+        </div>
+        <div class="mascot"><img id="mouse" src="assets/mouse.webp" alt="" draggable="false"></div>
+      </aside>
+
+      <section class="playfield" aria-label="Cheese board">
+        <div class="cutting-board">
+          <canvas id="cheese" width="1200" height="1200" aria-label="Cheese. Aim with arrow keys and use Space to fire." tabindex="0"></canvas>
+          <canvas id="effects" width="1360" height="1360" aria-hidden="true"></canvas>
+        </div>
+      </section>
+
+      <section class="loadout" aria-labelledby="tools">
+        <h2 id="tools">Tools</h2>
+        <div class="tools">
+          <button class="tool press" data-tool="0" aria-pressed="true" aria-keyshortcuts="1">
+            <img src="assets/torch.webp" alt=""><span>Blowtorch<small>Lv. 1</small></span>
+            <kbd>1</kbd><i><svg><use href="#tick"/></svg></i>
+          </button>
+          <button class="tool press" data-tool="1" aria-pressed="false" aria-keyshortcuts="2">
+            <img src="assets/slingshot.webp" alt=""><span>Slingshot<small>Lv. 1</small></span>
+            <kbd>2</kbd><i><svg><use href="#tick"/></svg></i>
+          </button>
+          <button class="tool press" data-tool="2" aria-pressed="false" aria-keyshortcuts="3">
+            <img src="assets/boomerang.webp" alt=""><span>Boomerang<small>Lv. 1</small></span>
+            <kbd>3</kbd><i><svg><use href="#tick"/></svg></i>
+          </button>
+        </div>
+      </section>
+    </div>
+    <div class="hint"><svg><use href="#pointer"/></svg><span id="hint">Click or drag to melt the cheese!</span></div>
+  </main>
+
+  <dialog id="menu" class="panel" aria-labelledby="dialog-title">
+    <button class="press orange round" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button>
+    <h2 id="dialog-title"></h2>
+    <div id="content"></div>
+  </dialog>
+  <div role="status" class="sr-only" id="announce"></div>
+  <noscript>Enable JavaScript to play Cheese Blitz!</noscript>
+</body>
+</html>
