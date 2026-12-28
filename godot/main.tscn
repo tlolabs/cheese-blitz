@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_game"]
+[ext_resource type="Texture2D" path="res://art/kitchen.webp" id="2_kitchen"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/board.gd" id="4_board"]
+[ext_resource type="Script" path="res://scripts/menu.gd" id="5_menu"]
+[ext_resource type="Script" path="res://scripts/sound.gd" id="6_sound"]
+
+[node name="CheeseBlitz" type="Control" unique_id=145522950]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game")
+
+[node name="Kitchen" type="TextureRect" parent="." unique_id=1745488729]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_kitchen")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Sound" type="Node" parent="." unique_id=1622683743]
+script = ExtResource("6_sound")
+
+[node name="HUD" type="Control" parent="." unique_id=97488484]
+texture_filter = 4
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("3_hud")
+
+[node name="Board" type="Node2D" parent="." unique_id=1446566201]
+script = ExtResource("4_board")
+
+[node name="Shade" type="ColorRect" parent="." unique_id=2058009011]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.192, 0.086, 0.031, 0.64)
+
+[node name="Menu" type="Control" parent="." unique_id=1077117498]
+visible = false
+texture_filter = 4
+layout_mode = 0
+script = ExtResource("5_menu")

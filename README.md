@@ -1,5 +1,15 @@
 # Cheese Blitz!
 
+## Godot v2
+
+[Play Cheese Blitz! 2 offline](outputs/Cheese-Blitz-v2.html) or open [the Godot 4.8 project](godot/project.godot) and press **F5**. The blowtorch heats and melts the cheese, bombs fling fragments and liquid, and the boomerang cuts twice.
+
+[Game and build guide](godot/README.md) · [Godot source archive](outputs/Cheese-Blitz-v2-Godot.zip) · [DreamHost v2 archive](outputs/Cheese-Blitz-v2-DreamHost.zip)
+
+To keep v1 available, extract the v2 DreamHost archive into its own directory such as `v2/`. The v2 game can import same-origin progress once and saves under a separate key. The v1 instructions below apply to the original JavaScript game.
+
+## Classic web game (v1)
+
 [Open the standalone game](dreamhost/index.html) to play offline. All the art, sounds and fonts needed for gameplay are in that one HTML file.
 
 ## Put it on DreamHost
