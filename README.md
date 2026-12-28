@@ -1,57 +1,37 @@
-# Cheese Blitz!
+# Cheese Blitz! 2
 
-## Godot v2
+**[Download the offline game](https://github.com/tlolabs/cheese-blitz/releases/latest/download/Cheese-Blitz-v2.html)** · [All downloads](https://github.com/tlolabs/cheese-blitz/releases/latest) · [Classic v1](https://github.com/tlolabs/cheese-blitz/tree/archive/v1)
 
-[Play Cheese Blitz! 2 offline](outputs/Cheese-Blitz-v2.html) or open [the Godot 4.8 project](godot/project.godot) and press **F5**. The blowtorch heats and melts the cheese, bombs fling fragments and liquid, and the boomerang cuts twice.
+Open the downloaded HTML file in a modern browser with WebGL 2 and gzip stream support. Pick a tool, clear the cheese and spend your coins on upgrades. Progress saves on your device.
 
-[Game and build guide](godot/README.md) · [Godot source archive](outputs/Cheese-Blitz-v2-Godot.zip) · [DreamHost v2 archive](outputs/Cheese-Blitz-v2-DreamHost.zip)
-
-To keep v1 available, extract the v2 DreamHost archive into its own directory such as `v2/`. The v2 game can import same-origin progress once and saves under a separate key. The v1 instructions below apply to the original JavaScript game.
-
-## Classic web game (v1)
-
-[Open the standalone game](dreamhost/index.html) to play offline. All the art, sounds and fonts needed for gameplay are in that one HTML file.
-
-## Put it on DreamHost
-
-1. Open the web directory assigned to `cheese.tlolabs.com` in your file manager or SFTP client.
-2. Upload the three files from [dreamhost/](dreamhost/) directly into that directory, or extract [Cheese-Blitz-DreamHost.zip](Cheese-Blitz-DreamHost.zip) there. Keep `cheese-blitz.jpg` and `apple-touch-icon.png` beside `index.html` so Messages can fetch both images.
-3. Share [https://cheese.tlolabs.com/](https://cheese.tlolabs.com/). The canonical link and sharing metadata use this address.
-
-No server process, database, API credentials or package installation is needed to play or host the game.
+![Cheese Blitz!](godot/web/cheese-blitz.jpg)
 
 ## Play
 
-Clear every square of cheese. Select a tool with a click, a tap or the **1–3** keys. Aim with the pointer or the arrow keys. Click, tap or press **Space** to use your tool. Hold to repeat.
+Click or tap to aim and fire. Hold to repeat or drag the blowtorch across the board. With a keyboard, use **1–3** to choose a tool, the **arrow keys** to aim, **Space** to fire and **Esc** to pause.
 
-- **Blowtorch** melts a single square. Drag it across the block to leave a melted trail.
-- **Slingshot** fires a bomb that breaks a 3 × 3 area on impact.
-- **Boomerang** slices a 2 × 2 area. The selected square is normally the top left of the cut.
+| Tool | Try this |
+| --- | --- |
+| Blowtorch | Tap high on the board. The cheese keeps melting below the hit as hot drips run down. |
+| Slingshot | Launch a bomb into a pool of cheese. Its shock wave breaks nearby squares and flings the liquid outward. |
+| Boomerang | Aim at thick cheese to cut it on the way out and again on the return. |
 
-At an edge, the target shifts inward so the whole blast or cut fits. Tap the difficulty name to see all five levels, or use the orange arrows to switch.
+The [game guide](godot/README.md) covers all five difficulties, saves, upgrades and deployment.
 
-On small touchscreens, a tap that would miss all the cheese can target the nearest piece within 16 pixels. Direct hits and drags still follow your finger.
+## Build and test
 
-| Difficulty | Board | Base hits per piece | Coins per clear |
-| --- | ---: | ---: | ---: |
-| Easy | 20 × 20 | 1 | 50 |
-| Medium | 30 × 30 | 1 | 100 |
-| Hard | 40 × 40 | 1 | 175 |
-| Super Hard | 40 × 40 | 2 | 300 |
-| Impossible | 40 × 40 | 4 | 500 |
+Open [godot/project.godot](godot/project.godot) in **Godot 4.8** and press **F5**. To run the headless checks from the repository root, put the Godot executable on your path and run
 
-Each tool has three upgrades costing 50, 125 and 250 coins. Each adds one point of damage and shortens the repeat interval. Replaying a board can earn more coins. Restarting or switching levels resets the cheese and keeps your coins and upgrades.
+```sh
+godot --headless --path godot --import
+godot --headless --path godot --script tests/physics.gd
+godot --headless --path godot --fixed-fps 60 --script tests/scene.gd
+```
 
-The current board, upgrades, coins, selected tool and sound preference are saved in browser storage for the site. They stay on that browser and device. Private browsing or clearing site data can erase progress. A local copy and a hosted copy have separate saves.
+For the web release, install the matching Godot Web export templates, Python 3.10 or newer and Node 22. Run `npm ci`, `npm run build` and `npm test`. The build places the offline game, hosted files, Godot source ZIP and SHA-256 checksums in `outputs/`.
 
-Play in one tab at a time. If another tab updates your save, the older tab pauses. Choose **Reload game** there to pick up the latest progress. When storage is unavailable you can still play for the current session.
+To host the game, extract the [DreamHost ZIP](https://github.com/tlolabs/cheese-blitz/releases/latest/download/Cheese-Blitz-v2-DreamHost.zip) into its own directory and serve it over HTTPS. The [Godot ZIP](https://github.com/tlolabs/cheese-blitz/releases/latest/download/Cheese-Blitz-v2-Godot.zip) contains the editable project.
 
-## Development
+## Classic game
 
-The root `index.html` uses the source scripts, styles and local assets. Run `node build.cjs` from the project folder after edits to rebuild the standalone file and copy both sharing images into `dreamhost/`. This build only uses Node's standard library.
-
-To refresh the upload archive on macOS, run `zip -j Cheese-Blitz-DreamHost.zip dreamhost/index.html dreamhost/cheese-blitz.jpg dreamhost/apple-touch-icon.png` after building.
-
-For screen-free tests, use Node 22 and run `npm ci`, `npm run build` and `npm test`. Only the integration tests need the development packages. The game rules and audio startup tests can run separately with `node --test tests/rules.test.cjs tests/sound.test.cjs`.
-
-Lilita One and Nunito are bundled under their SIL Open Font Licenses. The license texts are in `assets/` and included in the standalone page source.
+The original JavaScript game, tests and DreamHost build are preserved on [archive/v1](https://github.com/tlolabs/cheese-blitz/tree/archive/v1). On a first launch from the same browser and origin, v2 can import a v1 save and then keeps its own progress.

@@ -2,6 +2,7 @@
 
 import base64
 import gzip
+import hashlib
 import html
 import json
 import os
@@ -76,7 +77,20 @@ def archive(base, output, prefix="", source=False):
             if source and rel.parts[0] not in {"project.godot", "main.tscn", "export_presets.cfg", ".gitignore",
                                                 "art", "scripts", "shaders", "tests", "web", "README.md"}:
                 continue
-            bundle.write(path, prefix + rel.as_posix())
+            # Keep ZIP timestamps and permissions independent of the checkout.
+            entry = zipfile.ZipInfo(prefix + rel.as_posix())
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            bundle.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+
+
+def write_checksums(stage):
+    lines = []
+    for suffix in (".html", "-DreamHost.zip", "-Godot.zip"):
+        path = stage / (NAME + suffix)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {path.name}\n")
+    (stage / "SHA256SUMS.txt").write_text("".join(lines), encoding="ascii", newline="\n")
 
 
 def main():
@@ -96,6 +110,7 @@ def main():
         (stage / f"{NAME}.html").write_text(offline(web))
         archive(web, stage / f"{NAME}-DreamHost.zip")
         archive(PROJECT, stage / f"{NAME}-Godot.zip", "Cheese Blitz 2/", source=True)
+        write_checksums(stage)
         for path in stage.iterdir():
             target = OUTPUT / path.name
             if path == web:

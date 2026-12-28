@@ -1,12 +1,12 @@
 {
   "name": "cheese-blitz",
+  "version": "2.0.1",
   "private": true,
   "scripts": {
-    "build": "node build.cjs",
-    "test": "node --test tests/*.test.cjs"
+    "build": "python3 godot/web/package.py",
+    "test": "python3 -B godot/tests/test_package.py && node --test godot/tests/web.cjs"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "1.2.1",
     "jsdom": "26.1.0"
   }
 }
